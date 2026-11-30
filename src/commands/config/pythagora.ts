@@ -75,7 +75,10 @@ async function login() {
 async function mapProjects() {
   const now = new Date();
   const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const { pythagora, projects } = await withDb(async (db) => ({ pythagora: readConfig().pythagora, projects: await listProjects(db) }));
+  const { pythagora, projects } = await withDb(async (db) => ({
+    pythagora: readConfig().pythagora,
+    projects: await listProjects(db)
+  }));
   if (!projects.length) return info("Add a project first with: workbench projects add");
   const remote = (await getDailyOverview(day)).projects.filter((project) => project.status === "active");
   if (!remote.length) throw new Error("Your Pythagora account has no active squads available for daily reporting");
@@ -92,23 +95,31 @@ async function mapProjects() {
       ]);
       continue;
     }
-    const matches = remote.filter((squad) => squad.squad_name.trim().toLocaleLowerCase() === project.name.trim().toLocaleLowerCase());
+    const matches = remote.filter(
+      (squad) => squad.squad_name.trim().toLocaleLowerCase() === project.name.trim().toLocaleLowerCase()
+    );
     if (matches.length === 1) {
       mappings[project.id] = matches[0]!.squad_id;
       continue;
     }
-    const chosen = await selectOne(`Which Pythagora squad matches "${project.name}"?`, remote.map((squad) => ({
-      detail: `squad ${squad.squad_id}`,
-      name: squad.squad_name,
-      value: squad.squad_id
-    })));
+    const chosen = await selectOne(
+      `Which Pythagora squad matches "${project.name}"?`,
+      remote.map((squad) => ({
+        detail: `squad ${squad.squad_id}`,
+        name: squad.squad_name,
+        value: squad.squad_id
+      }))
+    );
     mappings[project.id] = chosen;
   }
   writeConfig({ pythagora: { ...readConfig().pythagora, squadMappings: mappings } });
-  summary("Pythagora project mappings saved", projects.map((project) => ({
-    detail: remote.find((squad) => squad.squad_id === mappings[project.id])?.squad_name ?? String(mappings[project.id]),
-    name: project.name
-  })));
+  summary(
+    "Pythagora project mappings saved",
+    projects.map((project) => ({
+      detail: remote.find((squad) => squad.squad_id === mappings[project.id])?.squad_name ?? String(mappings[project.id]),
+      name: project.name
+    }))
+  );
 }
 
 async function runAction(action: string | undefined, flags: Flags) {
@@ -118,7 +129,10 @@ async function runAction(action: string | undefined, flags: Flags) {
   }
   if (action === "login" || action === "connect") return login();
   if (action === "map") return mapProjects();
-  if (action === "status") return info(sessionConfigured() ? "Pythagora is connected" : "Pythagora is not connected. Run: workbench config pythagora login");
+  if (action === "status")
+    return info(
+      sessionConfigured() ? "Pythagora is connected" : "Pythagora is not connected. Run: workbench config pythagora login"
+    );
   if (!action) {
     const selected = await selectOne("Configure Pythagora", [
       { detail: "sign in and save the session securely", name: "Connect with Slack", value: "login" },
