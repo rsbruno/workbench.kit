@@ -10,7 +10,7 @@ import { show } from "./show";
 const options: { command: Command; detail: string; name: string }[] = [
   { detail: "claude or codex", name: "AI agent", command: agent },
   { detail: "account that stores the backups", name: "Google Drive", command: drive },
-  { detail: "daily and timesheet reporting", name: "Pythagora", command: pythagora },
+  { detail: "daily and timesheet reporting", command: pythagora, name: "Pythagora" },
   { detail: "current values and the file", name: "Show settings", command: show }
 ];
 
