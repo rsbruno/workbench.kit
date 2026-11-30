@@ -65,7 +65,7 @@ export function readConfig(): Config {
   }
   if (!data || typeof data !== "object" || Array.isArray(data)) return invalid(file, "expected a JSON object");
 
-  const { lastBackup, agent, pythagora, drive } = data as Record<string, unknown>;
+  const { lastBackup, pythagora, agent, drive } = data as Record<string, unknown>;
   if (agent !== undefined && !isAgent(agent))
     return invalid(file, `unknown agent "${String(agent)}" (use ${AGENTS.join(" or ")})`);
   if (drive !== undefined && !isDrive(drive))
