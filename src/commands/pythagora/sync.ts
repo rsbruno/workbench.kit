@@ -115,7 +115,7 @@ async function sync(args: string[], flags: Flags) {
   if (!readConfig().pythagora?.session) throw new Error("Pythagora is not connected. Run: workbench config pythagora login");
   const day = dateFromArg(flags.date ?? args[0]);
   const target = isoDay(day);
-  const { project, daily, entries } = await loadSource(flags, day);
+  const { entries, project, daily } = await loadSource(flags, day);
   if (!daily) throw new Error(`No Workbench daily exists for ${target} in "${project.name}". Create it with: workbench daily add ${brDate(day)} --project "${project.name}"`);
   const squadId = await resolveSquad(project, target, flags);
   const yesterday = previousDayText(day);
@@ -135,7 +135,7 @@ async function sync(args: string[], flags: Flags) {
     { detail: project.name, name: "project" },
     { detail: String(squadId), name: "squad" },
     { detail: alreadySubmittedDaily ? "already submitted; will skip" : "will submit", name: "daily" },
-    { detail: yesterday, name: "yesterday field" },
+    { name: "yesterday field", detail: yesterday },
     { detail: daily.content, name: "today field" },
     { detail: `${pendingTimes.length} new of ${entries.length} local entries`, name: "hours" }
   ]);
@@ -145,7 +145,7 @@ async function sync(args: string[], flags: Flags) {
   }
 
   if (!alreadySubmittedDaily) {
-    await submitDaily({ squad_id: squadId, day: target, today: daily.content, yesterday, need_help: false, blockers: "" });
+    await submitDaily({ today: daily.content, squad_id: squadId, need_help: false, blockers: "", day: target, yesterday });
     info("Daily submitted");
   }
   let sent = 0;
@@ -155,10 +155,10 @@ async function sync(args: string[], flags: Flags) {
       description: entry.description || `Lançado pelo Workbench · ${project.name}`,
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Sao_Paulo",
       work_type: entry.kind === TimeKind.OVERTIME ? "extra" : "regular",
-      request_id: requestId(entry.id),
       start: stamp(day, entry.startMinute),
-      squad_id: squadId,
-      end: stamp(day, entry.endMinute)
+      request_id: requestId(entry.id),
+      end: stamp(day, entry.endMinute),
+      squad_id: squadId
     });
     sent++;
   }
@@ -166,13 +166,13 @@ async function sync(args: string[], flags: Flags) {
     { detail: alreadySubmittedDaily ? "already existed" : "sent", name: "daily" },
     { detail: `${sent} sent`, name: "hours" },
     ...(alreadySubmittedHours > 0
-      ? [{ name: "hours already present", detail: String(alreadySubmittedHours) }]
+      ? [{ detail: String(alreadySubmittedHours), name: "hours already present" }]
       : [])
   ]);
 }
 
 export const syncCommand = defineCommand({
   description: "send today's saved daily and hour entries to Pythagora: sync [DD/MM/YYYY] [--project]",
-  run: sync,
-  name: "sync"
+  name: "sync",
+  run: sync
 });
