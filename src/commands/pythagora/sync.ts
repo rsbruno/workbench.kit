@@ -156,8 +156,8 @@ async function sync(args: string[], flags: Flags) {
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Sao_Paulo",
       work_type: entry.kind === TimeKind.OVERTIME ? "extra" : "regular",
       start: stamp(day, entry.startMinute),
-      request_id: requestId(entry.id),
       end: stamp(day, entry.endMinute),
+      request_id: requestId(entry.id),
       squad_id: squadId
     });
     sent++;
