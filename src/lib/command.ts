@@ -12,6 +12,7 @@ export type Flags = {
   end?: string;
   text?: string;
   month?: string;
+  date?: string;
   out?: string;
   yes?: boolean;
   file?: string;

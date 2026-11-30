@@ -10,7 +10,7 @@ import { warn } from "./ui/summary";
 import { pkg } from "./lib/pkg";
 
 const FLAGS_HELP =
-  "flags: --since/--until DD/MM/YYYY, --project <name|id> (commits explore, daily, timesheet)   --json   --force   --path/--folder/--remote (projects add|update)   --text (daily add|update, time)   --out file (timesheet pdf|xlsx|csv)   --month MM/YYYY (daily sync)   --start/--end HH:MM --type regular|overtime (time)   --file <id|path> --yes --local (backup)   --client/--secret/--disconnect (config drive)   -v, --version";
+  "flags: --since/--until DD/MM/YYYY, --date DD/MM/YYYY (Pythagora sync), --project <name|id> (commits explore, daily, timesheet, Pythagora)   --json   --force   --path/--folder/--remote (projects add|update)   --text (daily add|update, time)   --out file (timesheet pdf|xlsx|csv)   --month MM/YYYY (daily sync)   --start/--end HH:MM --type regular|overtime (time)   --file <id|path> --yes --local (backup)   --client/--secret/--disconnect (config drive)   -v, --version";
 
 function help() {
   header();
@@ -44,6 +44,7 @@ function parse() {
         until: { type: "string" },
         json: { type: "boolean" },
         month: { type: "string" },
+        date: { type: "string" },
         type: { type: "string" },
         text: { type: "string" },
         path: { type: "string" },

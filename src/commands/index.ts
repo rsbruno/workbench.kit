@@ -7,6 +7,7 @@ import { backupCommands } from "./backup";
 import { configCommands } from "./config";
 import { dailyCommands } from "./daily";
 import { timeCommands } from "./time";
+import { pythagoraCommands } from "./pythagora";
 import { update } from "./kit/update";
 import { kitCommands } from "./kit";
 
@@ -20,6 +21,7 @@ export const groups: Record<string, Command[]> = {
   config: configCommands,
   daily: dailyCommands,
   time: timeCommands,
+  pythagora: pythagoraCommands,
   kit: kitCommands
 };
 

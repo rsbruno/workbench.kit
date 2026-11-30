@@ -8,7 +8,14 @@ export const show = defineCommand({
     const config = readConfig();
     if (flags.json)
       return void process.stdout.write(
-        `${JSON.stringify({ file: configFile(), ...config, drive: config.drive ? { email: config.drive.email, connected: true } : undefined }, null, 2)}\n`
+        `${JSON.stringify({
+          file: configFile(),
+          ...config,
+          drive: config.drive ? { email: config.drive.email, connected: true } : undefined,
+          pythagora: config.pythagora
+            ? { ...config.pythagora, connected: Boolean(config.pythagora.session), session: undefined }
+            : undefined
+        }, null, 2)}\n`
       );
     summary("settings", [
       { detail: config.agent ?? "(not set)", name: "agent" },
@@ -16,6 +23,7 @@ export const show = defineCommand({
         detail: config.drive ? `connected${config.drive.email ? ` (${config.drive.email})` : ""}` : "(not connected)",
         name: "drive"
       },
+      { detail: config.pythagora?.session ? "connected" : "(not connected)", name: "Pythagora" },
       { detail: configFile(), name: "file" }
     ]);
   },
