@@ -8,6 +8,7 @@ const DEFAULT_API_URL = "https://pythagora.bitwaysystem.com.br/api/";
 type PythagoraSessionResponse = {
   access_token?: string;
   refresh_token?: string;
+  message?: string;
   workspace?: { id?: string; name?: string; slug?: string };
   identity?: { is_admin?: boolean; is_collaborator?: boolean };
 };
