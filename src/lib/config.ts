@@ -34,7 +34,12 @@ function isPythagora(value: unknown): value is PythagoraConfig {
   if (session !== undefined) {
     if (!session || typeof session !== "object" || Array.isArray(session)) return false;
     const tokens = session as Record<string, unknown>;
-    if (typeof tokens.accessToken !== "string" || !tokens.accessToken || typeof tokens.refreshToken !== "string" || !tokens.refreshToken)
+    if (
+      typeof tokens.accessToken !== "string" ||
+      !tokens.accessToken ||
+      typeof tokens.refreshToken !== "string" ||
+      !tokens.refreshToken
+    )
       return false;
   }
   if (squadMappings === undefined) return true;
@@ -70,8 +75,7 @@ export function readConfig(): Config {
     return invalid(file, `unknown agent "${String(agent)}" (use ${AGENTS.join(" or ")})`);
   if (drive !== undefined && !isDrive(drive))
     return invalid(file, "the drive section is incomplete (run workbench config drive)");
-  if (pythagora !== undefined && !isPythagora(pythagora))
-    return invalid(file, "the Pythagora squad mappings are invalid");
+  if (pythagora !== undefined && !isPythagora(pythagora)) return invalid(file, "the Pythagora squad mappings are invalid");
   if (lastBackup !== undefined && (typeof lastBackup !== "string" || Number.isNaN(Date.parse(lastBackup))))
     return invalid(file, "lastBackup is not a valid date");
   return {
