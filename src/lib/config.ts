@@ -9,7 +9,11 @@ export type Agent = (typeof AGENTS)[number];
 
 export type DriveConfig = { refreshToken: string; clientSecret: string; clientId: string; email?: string };
 
-export type Config = { drive?: DriveConfig; lastBackup?: string; agent?: Agent };
+export type PythagoraSession = { accessToken: string; refreshToken: string };
+
+export type PythagoraConfig = { squadMappings?: Record<string, number>; session?: PythagoraSession; apiUrl?: string };
+
+export type Config = { pythagora?: PythagoraConfig; drive?: DriveConfig; lastBackup?: string; agent?: Agent };
 
 export const isAgent = (value: unknown): value is Agent => AGENTS.includes(value as Agent);
 
@@ -20,6 +24,28 @@ function isDrive(value: unknown): value is DriveConfig {
     [refreshToken, clientSecret, clientId].every((v) => typeof v === "string" && v.length > 0) &&
     (email === undefined || typeof email === "string")
   );
+}
+
+function isPythagora(value: unknown): value is PythagoraConfig {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+
+  const { squadMappings, session, apiUrl } = value as Record<string, unknown>;
+  if (apiUrl !== undefined && (typeof apiUrl !== "string" || !/^https:\/\//i.test(apiUrl))) return false;
+  if (session !== undefined) {
+    if (!session || typeof session !== "object" || Array.isArray(session)) return false;
+    const tokens = session as Record<string, unknown>;
+    if (
+      typeof tokens.accessToken !== "string" ||
+      !tokens.accessToken ||
+      typeof tokens.refreshToken !== "string" ||
+      !tokens.refreshToken
+    )
+      return false;
+  }
+  if (squadMappings === undefined) return true;
+  if (!squadMappings || typeof squadMappings !== "object" || Array.isArray(squadMappings)) return false;
+
+  return Object.values(squadMappings).every((id) => typeof id === "number" && Number.isInteger(id) && id > 0);
 }
 
 function invalid(file: string, reason: string): never {
@@ -44,17 +70,19 @@ export function readConfig(): Config {
   }
   if (!data || typeof data !== "object" || Array.isArray(data)) return invalid(file, "expected a JSON object");
 
-  const { lastBackup, agent, drive } = data as Record<string, unknown>;
+  const { lastBackup, pythagora, agent, drive } = data as Record<string, unknown>;
   if (agent !== undefined && !isAgent(agent))
     return invalid(file, `unknown agent "${String(agent)}" (use ${AGENTS.join(" or ")})`);
   if (drive !== undefined && !isDrive(drive))
     return invalid(file, "the drive section is incomplete (run workbench config drive)");
+  if (pythagora !== undefined && !isPythagora(pythagora)) return invalid(file, "the Pythagora squad mappings are invalid");
   if (lastBackup !== undefined && (typeof lastBackup !== "string" || Number.isNaN(Date.parse(lastBackup))))
     return invalid(file, "lastBackup is not a valid date");
   return {
-    ...(agent === undefined ? {} : { agent }),
+    ...(pythagora === undefined ? {} : { pythagora }),
+    ...(lastBackup === undefined ? {} : { lastBackup }),
     ...(drive === undefined ? {} : { drive }),
-    ...(lastBackup === undefined ? {} : { lastBackup })
+    ...(agent === undefined ? {} : { agent })
   };
 }
 

@@ -55,6 +55,7 @@ Formato: `workbench <grupo> <comando>`. Sem argumentos, a CLI pergunta o que fal
 | Comando | O que faz |
 | --- | --- |
 | `workbench commits explore` | Lista seus commits do projeto da pasta atual (ou do escolhido), agrupados por dia. Grava os commits no banco. Com `--json` ou sem terminal não pergunta nada: usa o projeto que casa com a pasta ou o de `--project` |
+| `workbench pythagora sync` | Envia para o Pythagora a daily e os lançamentos de horas do dia atual, ou de `--date DD/MM/YYYY`. O envio é revisado no terminal e ignora registros que já existem |
 | `workbench projects add [nome]` | Cria um projeto (o id é um UUIDv6). Sem o nome, pergunta |
 | `workbench projects list` | Lista os projetos do mais antigo ao mais novo (`--json` imprime a lista crua) |
 | `workbench update` | Atualiza a CLI para a última release do GitHub e aplica as migrations no banco de produção (`--force` reinstala mesmo na versão atual) |
@@ -63,6 +64,16 @@ Formato: `workbench <grupo> <comando>`. Sem argumentos, a CLI pergunta o que fal
 | `workbench projects remove [nome\|id]` | Remove um projeto, pedindo confirmação (`--force` dispensa) |
 
 Flags úteis: `--since <DD/MM/AAAA>`, `--until <DD/MM/AAAA>`, `--project <nome|id>` (commits explore), `--json`, `--force`, `-v, --version`. Um projeto pode ser indicado pelo nome, pelo id completo ou por um prefixo único do id.
+
+### Enviar daily e horas ao Pythagora
+
+1. Rode `workbench config pythagora login`. A CLI abre o login Slack do Pythagora; depois de autorizar, copie o JSON de sessão exibido no navegador e cole no terminal. A entrada fica oculta e os tokens são gravados no arquivo de configuração do usuário com permissão restrita.
+2. Rode `workbench config pythagora map` para associar cada projeto local à squad correspondente no Pythagora. O vínculo é salvo na configuração do Workbench, sem alterar o banco.
+3. Crie ou revise a daily e os blocos de horas do dia no Workbench. Depois, rode `workbench pythagora sync` e confirme o envio. Para outra data, use `--date DD/MM/YYYY`.
+
+A daily usa o texto local no campo “Hoje”. O campo obrigatório “Ontem” recebe “Já reportado.” quando o dia anterior foi útil e “Foi final de semana.” quando caiu no sábado ou domingo. Bloqueios ficam vazios e o pedido de ajuda fica desativado. Os blocos de horas preservam início, fim, fuso e tipo (normal/extra). Reenvios consultam os registros do Pythagora e não duplicam daily nem intervalos de hora já existentes. A integração não adiciona nem altera tabelas: os dados existentes continuam sob as migrations Drizzle atuais.
+
+Para apontar a CLI a outra instalação, defina `WORKBENCH_PYTHAGORA_API_URL` com a URL base da API. O padrão é `https://pythagora.bitwaysystem.com.br/api/`.
 
 ## Desenvolvimento
 
