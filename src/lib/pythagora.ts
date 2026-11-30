@@ -1,7 +1,7 @@
-import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 
-import { readConfig, writeConfig } from "./config";
+import { writeConfig, readConfig } from "./config";
 
 const DEFAULT_API_URL = "https://pythagora.bitwaysystem.com.br/api/";
 
@@ -38,7 +38,7 @@ function saveSession(session: PythagoraSessionResponse) {
   if (!session.access_token || !session.refresh_token) throw new Error("Pythagora did not return an access and refresh token");
   const current = readConfig().pythagora ?? {};
   writeConfig({
-    pythagora: { ...current, session: { accessToken: session.access_token, refreshToken: session.refresh_token } }
+    pythagora: { ...current, session: { refreshToken: session.refresh_token, accessToken: session.access_token } }
   });
 }
 
@@ -161,8 +161,8 @@ export async function submitDaily(payload: {
   need_help: boolean;
 }) {
   return request<{ entry?: { id?: number } }>("v1/internal/ritos/daily", {
-    body: JSON.stringify(payload),
     headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
     method: "POST"
   });
 }
@@ -177,8 +177,8 @@ export async function submitTime(payload: {
   tz: string;
 }) {
   return request<{ entry?: { id?: number } }>("v1/internal/ritos/timesheet/entries/manual", {
-    body: JSON.stringify(payload),
     headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
     method: "POST"
   });
 }
