@@ -11,7 +11,7 @@ export type DriveConfig = { refreshToken: string; clientSecret: string; clientId
 
 export type PythagoraSession = { accessToken: string; refreshToken: string };
 
-export type PythagoraConfig = { apiUrl?: string; session?: PythagoraSession; squadMappings?: Record<string, number> };
+export type PythagoraConfig = { squadMappings?: Record<string, number>; session?: PythagoraSession; apiUrl?: string };
 
 export type Config = { pythagora?: PythagoraConfig; drive?: DriveConfig; lastBackup?: string; agent?: Agent };
 
@@ -75,10 +75,10 @@ export function readConfig(): Config {
   if (lastBackup !== undefined && (typeof lastBackup !== "string" || Number.isNaN(Date.parse(lastBackup))))
     return invalid(file, "lastBackup is not a valid date");
   return {
-    ...(agent === undefined ? {} : { agent }),
-    ...(drive === undefined ? {} : { drive }),
     ...(pythagora === undefined ? {} : { pythagora }),
-    ...(lastBackup === undefined ? {} : { lastBackup })
+    ...(lastBackup === undefined ? {} : { lastBackup }),
+    ...(drive === undefined ? {} : { drive }),
+    ...(agent === undefined ? {} : { agent })
   };
 }
 
