@@ -29,7 +29,7 @@ function isDrive(value: unknown): value is DriveConfig {
 function isPythagora(value: unknown): value is PythagoraConfig {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
 
-  const { apiUrl, session, squadMappings } = value as Record<string, unknown>;
+  const { squadMappings, session, apiUrl } = value as Record<string, unknown>;
   if (apiUrl !== undefined && (typeof apiUrl !== "string" || !/^https:\/\//i.test(apiUrl))) return false;
   if (session !== undefined) {
     if (!session || typeof session !== "object" || Array.isArray(session)) return false;
@@ -65,7 +65,7 @@ export function readConfig(): Config {
   }
   if (!data || typeof data !== "object" || Array.isArray(data)) return invalid(file, "expected a JSON object");
 
-  const { lastBackup, agent, drive, pythagora } = data as Record<string, unknown>;
+  const { lastBackup, agent, pythagora, drive } = data as Record<string, unknown>;
   if (agent !== undefined && !isAgent(agent))
     return invalid(file, `unknown agent "${String(agent)}" (use ${AGENTS.join(" or ")})`);
   if (drive !== undefined && !isDrive(drive))
