@@ -1,6 +1,14 @@
 import type { TimeEntry, Project, Daily } from "../../db/schema";
 
-import { PythagoraApiError, getDailyOverview, getTimesForDay, submitDaily, submitTime, requestId, getDaily } from "../../lib/pythagora";
+import {
+  PythagoraApiError,
+  getDailyOverview,
+  getTimesForDay,
+  submitDaily,
+  submitTime,
+  requestId,
+  getDaily
+} from "../../lib/pythagora";
 import { defineCommand, type Flags } from "../../lib/command";
 import { writeConfig, readConfig } from "../../lib/config";
 import { askConfirm, selectOne } from "../../ui/prompt";
@@ -87,11 +95,14 @@ async function resolveSquad(project: Project, day: string, flags: Flags): Promis
   else if (flags.json || !process.stdin.isTTY) {
     throw new Error(`No Pythagora squad is mapped to "${project.name}". Run: workbench config pythagora map`);
   } else {
-    squadId = await selectOne(`Choose the Pythagora squad for "${project.name}"`, squads.map((squad) => ({
-      detail: `squad ${squad.squad_id}`,
-      name: squad.squad_name,
-      value: squad.squad_id
-    })));
+    squadId = await selectOne(
+      `Choose the Pythagora squad for "${project.name}"`,
+      squads.map((squad) => ({
+        detail: `squad ${squad.squad_id}`,
+        name: squad.squad_name,
+        value: squad.squad_id
+      }))
+    );
   }
   writeConfig({
     pythagora: {
@@ -116,7 +127,10 @@ async function sync(args: string[], flags: Flags) {
   const day = dateFromArg(flags.date ?? args[0]);
   const target = isoDay(day);
   const { entries, project, daily } = await loadSource(flags, day);
-  if (!daily) throw new Error(`No Workbench daily exists for ${target} in "${project.name}". Create it with: workbench daily add ${brDate(day)} --project "${project.name}"`);
+  if (!daily)
+    throw new Error(
+      `No Workbench daily exists for ${target} in "${project.name}". Create it with: workbench daily add ${brDate(day)} --project "${project.name}"`
+    );
   const squadId = await resolveSquad(project, target, flags);
   const yesterday = previousDayText(day);
   const remoteDay = await getDaily(squadId, target).catch((error: unknown) => {
@@ -127,9 +141,15 @@ async function sync(args: string[], flags: Flags) {
   const remoteTimes = await getTimesForDay(target);
   const pendingTimes = entries.filter((entry) => !remoteTimes.some((remote) => sameRemoteTime(remote, day, entry, squadId)));
   const futureEntry = pendingTimes.find((entry) => Date.parse(stamp(day, entry.endMinute)) > Date.now());
-  if (futureEntry) throw new Error(`The ${brDate(day)} hours ending at ${Math.floor(futureEntry.endMinute / 60)}:${String(futureEntry.endMinute % 60).padStart(2, "0")} are in the future; correct the Workbench entry before syncing`);
+  if (futureEntry)
+    throw new Error(
+      `The ${brDate(day)} hours ending at ${Math.floor(futureEntry.endMinute / 60)}:${String(futureEntry.endMinute % 60).padStart(2, "0")} are in the future; correct the Workbench entry before syncing`
+    );
   const overlappingEntry = pendingTimes.find((entry) => remoteTimes.some((remote) => overlapsRemoteTime(day, entry, remote)));
-  if (overlappingEntry) throw new Error(`A Workbench interval overlaps an existing Pythagora timesheet entry on ${brDate(day)}; resolve the overlap before syncing`);
+  if (overlappingEntry)
+    throw new Error(
+      `A Workbench interval overlaps an existing Pythagora timesheet entry on ${brDate(day)}; resolve the overlap before syncing`
+    );
 
   summary(`Pythagora sync · ${target}`, [
     { detail: project.name, name: "project" },
@@ -140,7 +160,8 @@ async function sync(args: string[], flags: Flags) {
     { detail: `${pendingTimes.length} new of ${entries.length} local entries`, name: "hours" }
   ]);
   if (!flags.force) {
-    if (!process.stdin.isTTY) throw new Error("This command sends records to Pythagora; use --force to confirm a non-interactive run");
+    if (!process.stdin.isTTY)
+      throw new Error("This command sends records to Pythagora; use --force to confirm a non-interactive run");
     if (!(await askConfirm("Enviar esta daily e estes lançamentos para o Pythagora?", true))) return info("cancelled");
   }
 
@@ -165,9 +186,7 @@ async function sync(args: string[], flags: Flags) {
   summary("Pythagora sync complete", [
     { detail: alreadySubmittedDaily ? "already existed" : "sent", name: "daily" },
     { detail: `${sent} sent`, name: "hours" },
-    ...(alreadySubmittedHours > 0
-      ? [{ detail: String(alreadySubmittedHours), name: "hours already present" }]
-      : [])
+    ...(alreadySubmittedHours > 0 ? [{ detail: String(alreadySubmittedHours), name: "hours already present" }] : [])
   ]);
 }
 
