@@ -124,7 +124,7 @@ async function runAction(action: string | undefined, flags: Flags) {
       { detail: "sign in and save the session securely", name: "Connect with Slack", value: "login" },
       { detail: "match Workbench projects to Pythagora squads", name: "Map projects", value: "map" },
       { name: "Connection status", value: "status" },
-      { name: "Disconnect", value: "disconnect" }
+      { value: "disconnect", name: "Disconnect" }
     ]);
     return runAction(selected, flags);
   }
