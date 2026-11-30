@@ -1,15 +1,15 @@
-import type { Daily, Project, TimeEntry } from "../../db/schema";
+import type { TimeEntry, Project, Daily } from "../../db/schema";
 
-import { getDailyOverview, getDaily, getTimesForDay, PythagoraApiError, requestId, submitDaily, submitTime } from "../../lib/pythagora";
-import { listDailies } from "../../db/dailies";
-import { readConfig, writeConfig } from "../../lib/config";
+import { PythagoraApiError, getDailyOverview, getTimesForDay, submitDaily, submitTime, requestId, getDaily } from "../../lib/pythagora";
 import { defineCommand, type Flags } from "../../lib/command";
-import { listTimes } from "../../db/times";
-import { resolveProject } from "../daily/shared";
-import { TimeKind } from "../../lib/repo/clock";
-import { selectOne, askConfirm } from "../../ui/prompt";
+import { writeConfig, readConfig } from "../../lib/config";
+import { askConfirm, selectOne } from "../../ui/prompt";
 import { parsePtBrDate } from "../../lib/repo/dates";
+import { resolveProject } from "../daily/shared";
 import { summary, info } from "../../ui/summary";
+import { TimeKind } from "../../lib/repo/clock";
+import { listDailies } from "../../db/dailies";
+import { listTimes } from "../../db/times";
 import { withDb } from "../../db";
 
 type DailySource = { project: Project; daily?: Daily; entries: TimeEntry[] };
@@ -107,7 +107,7 @@ async function loadSource(flags: Flags, date: Date): Promise<DailySource> {
     const project = await resolveProject(db, flags);
     const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
     const daily = (await listDailies(db, project.id)).find((item) => item.day.getTime() === day.getTime());
-    return { daily, entries: daily ? await listTimes(db, [daily.id]) : [], project };
+    return { entries: daily ? await listTimes(db, [daily.id]) : [], project, daily };
   });
 }
 
@@ -132,12 +132,12 @@ async function sync(args: string[], flags: Flags) {
   if (overlappingEntry) throw new Error(`A Workbench interval overlaps an existing Pythagora timesheet entry on ${brDate(day)}; resolve the overlap before syncing`);
 
   summary(`Pythagora sync · ${target}`, [
-    { name: "project", detail: project.name },
-    { name: "squad", detail: String(squadId) },
-    { name: "daily", detail: alreadySubmittedDaily ? "already submitted; will skip" : "will submit" },
-    { name: "yesterday field", detail: yesterday },
-    { name: "today field", detail: daily.content },
-    { name: "hours", detail: `${pendingTimes.length} new of ${entries.length} local entries` }
+    { detail: project.name, name: "project" },
+    { detail: String(squadId), name: "squad" },
+    { detail: alreadySubmittedDaily ? "already submitted; will skip" : "will submit", name: "daily" },
+    { detail: yesterday, name: "yesterday field" },
+    { detail: daily.content, name: "today field" },
+    { detail: `${pendingTimes.length} new of ${entries.length} local entries`, name: "hours" }
   ]);
   if (!flags.force) {
     if (!process.stdin.isTTY) throw new Error("This command sends records to Pythagora; use --force to confirm a non-interactive run");
@@ -145,26 +145,26 @@ async function sync(args: string[], flags: Flags) {
   }
 
   if (!alreadySubmittedDaily) {
-    await submitDaily({ squad_id: squadId, day: target, yesterday, today: daily.content, blockers: "", need_help: false });
+    await submitDaily({ squad_id: squadId, day: target, today: daily.content, yesterday, need_help: false, blockers: "" });
     info("Daily submitted");
   }
   let sent = 0;
   const alreadySubmittedHours = entries.length - pendingTimes.length;
   for (const entry of pendingTimes) {
     await submitTime({
-      request_id: requestId(entry.id),
-      squad_id: squadId,
-      work_type: entry.kind === TimeKind.OVERTIME ? "extra" : "regular",
       description: entry.description || `Lançado pelo Workbench · ${project.name}`,
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Sao_Paulo",
+      work_type: entry.kind === TimeKind.OVERTIME ? "extra" : "regular",
+      request_id: requestId(entry.id),
       start: stamp(day, entry.startMinute),
-      end: stamp(day, entry.endMinute),
-      tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Sao_Paulo"
+      squad_id: squadId,
+      end: stamp(day, entry.endMinute)
     });
     sent++;
   }
   summary("Pythagora sync complete", [
-    { name: "daily", detail: alreadySubmittedDaily ? "already existed" : "sent" },
-    { name: "hours", detail: `${sent} sent` },
+    { detail: alreadySubmittedDaily ? "already existed" : "sent", name: "daily" },
+    { detail: `${sent} sent`, name: "hours" },
     ...(alreadySubmittedHours > 0
       ? [{ name: "hours already present", detail: String(alreadySubmittedHours) }]
       : [])
@@ -172,7 +172,7 @@ async function sync(args: string[], flags: Flags) {
 }
 
 export const syncCommand = defineCommand({
-  run: sync,
   description: "send today's saved daily and hour entries to Pythagora: sync [DD/MM/YYYY] [--project]",
+  run: sync,
   name: "sync"
 });
