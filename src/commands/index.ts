@@ -1,8 +1,8 @@
 import type { Command } from "../lib/command";
 
 import { timesheetCommands } from "./timesheet";
-import { projectsCommands } from "./projects";
 import { pythagoraCommands } from "./pythagora";
+import { projectsCommands } from "./projects";
 import { commitsCommands } from "./commits";
 import { backupCommands } from "./backup";
 import { configCommands } from "./config";
@@ -15,8 +15,8 @@ export const topLevel: Command[] = [update];
 
 export const groups: Record<string, Command[]> = {
   timesheet: timesheetCommands,
-  projects: projectsCommands,
   pythagora: pythagoraCommands,
+  projects: projectsCommands,
   commits: commitsCommands,
   backup: backupCommands,
   config: configCommands,
