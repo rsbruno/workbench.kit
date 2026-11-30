@@ -4,14 +4,14 @@ import { defineCommand } from "../../lib/command";
 import { selectOne } from "../../ui/prompt";
 import { agent } from "./agent";
 import { drive } from "./drive";
-import { show } from "./show";
 import { pythagora } from "./pythagora";
+import { show } from "./show";
 
 const options: { command: Command; detail: string; name: string }[] = [
-  { detail: "claude or codex", name: "AI agent", command: agent },
-  { detail: "account that stores the backups", name: "Google Drive", command: drive },
-  { detail: "daily and timesheet reporting", name: "Pythagora", command: pythagora },
-  { detail: "current values and the file", name: "Show settings", command: show }
+  { command: agent, detail: "claude or codex", name: "AI agent" },
+  { command: drive, detail: "account that stores the backups", name: "Google Drive" },
+  { command: pythagora, detail: "daily and timesheet reporting", name: "Pythagora" },
+  { command: show, detail: "current values and the file", name: "Show settings" }
 ];
 
 export const menu = defineCommand({
