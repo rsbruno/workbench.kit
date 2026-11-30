@@ -1,11 +1,11 @@
 import type { Command, Flags } from "../../lib/command";
 
-import { getDailyOverview, beginLogin, connectFromOAuthResponse, disconnect, sessionConfigured } from "../../lib/pythagora";
-import { readConfig, writeConfig } from "../../lib/config";
-import { listProjects } from "../../db/projects";
+import { connectFromOAuthResponse, sessionConfigured, getDailyOverview, disconnect, beginLogin } from "../../lib/pythagora";
 import { defineCommand } from "../../lib/command";
+import { writeConfig, readConfig } from "../../lib/config";
+import { listProjects } from "../../db/projects";
+import { summary, info } from "../../ui/summary";
 import { selectOne } from "../../ui/prompt";
-import { info, summary } from "../../ui/summary";
 import { withDb } from "../../db";
 
 async function readHidden(message: string): Promise<string> {
@@ -75,7 +75,7 @@ async function login() {
 async function mapProjects() {
   const now = new Date();
   const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const { projects, pythagora } = await withDb(async (db) => ({ projects: await listProjects(db), pythagora: readConfig().pythagora }));
+  const { pythagora, projects } = await withDb(async (db) => ({ pythagora: readConfig().pythagora, projects: await listProjects(db) }));
   if (!projects.length) return info("Add a project first with: workbench projects add");
   const remote = (await getDailyOverview(day)).projects.filter((project) => project.status === "active");
   if (!remote.length) throw new Error("Your Pythagora account has no active squads available for daily reporting");
@@ -85,10 +85,10 @@ async function mapProjects() {
     const current = remote.find((squad) => squad.squad_id === mappings[project.id]);
     if (current) {
       mappings[project.id] = await selectOne(`Pythagora squad for "${project.name}"`, [
-        { detail: "keep the current mapping", name: `Keep ${current.squad_name}`, value: current.squad_id },
+        { detail: "keep the current mapping", value: current.squad_id, name: `Keep ${current.squad_name}` },
         ...remote
           .filter((squad) => squad.squad_id !== current.squad_id)
-          .map((squad) => ({ detail: `squad ${squad.squad_id}`, name: squad.squad_name, value: squad.squad_id }))
+          .map((squad) => ({ detail: `squad ${squad.squad_id}`, value: squad.squad_id, name: squad.squad_name }))
       ]);
       continue;
     }
@@ -99,8 +99,8 @@ async function mapProjects() {
     }
     const chosen = await selectOne(`Which Pythagora squad matches "${project.name}"?`, remote.map((squad) => ({
       detail: `squad ${squad.squad_id}`,
-      name: squad.squad_name,
-      value: squad.squad_id
+      value: squad.squad_id,
+      name: squad.squad_name
     })));
     mappings[project.id] = chosen;
   }
@@ -121,10 +121,10 @@ async function runAction(action: string | undefined, flags: Flags) {
   if (action === "status") return info(sessionConfigured() ? "Pythagora is connected" : "Pythagora is not connected. Run: workbench config pythagora login");
   if (!action) {
     const selected = await selectOne("Configure Pythagora", [
-      { name: "Connect with Slack", detail: "sign in and save the session securely", value: "login" },
-      { name: "Map projects", detail: "match Workbench projects to Pythagora squads", value: "map" },
-      { name: "Connection status", value: "status" },
-      { name: "Disconnect", value: "disconnect" }
+      { detail: "sign in and save the session securely", value: "login", name: "Connect with Slack" },
+      { detail: "match Workbench projects to Pythagora squads", value: "map", name: "Map projects" },
+      { value: "status", name: "Connection status" },
+      { value: "disconnect", name: "Disconnect" }
     ]);
     return runAction(selected, flags);
   }
@@ -132,7 +132,7 @@ async function runAction(action: string | undefined, flags: Flags) {
 }
 
 export const pythagora: Command = defineCommand({
-  run: (args, flags) => runAction(args[0], flags),
   description: "connect Workbench to Pythagora and map local projects to squads",
+  run: (args, flags) => runAction(args[0], flags),
   name: "pythagora"
 });
