@@ -2,10 +2,10 @@ import type { Command } from "../lib/command";
 
 import { timesheetCommands } from "./timesheet";
 import { projectsCommands } from "./projects";
+import { pythagoraCommands } from "./pythagora";
 import { commitsCommands } from "./commits";
 import { backupCommands } from "./backup";
 import { configCommands } from "./config";
-import { pythagoraCommands } from "./pythagora";
 import { dailyCommands } from "./daily";
 import { timeCommands } from "./time";
 import { update } from "./kit/update";
@@ -16,10 +16,10 @@ export const topLevel: Command[] = [update];
 export const groups: Record<string, Command[]> = {
   timesheet: timesheetCommands,
   projects: projectsCommands,
+  pythagora: pythagoraCommands,
   commits: commitsCommands,
   backup: backupCommands,
   config: configCommands,
-  pythagora: pythagoraCommands,
   daily: dailyCommands,
   time: timeCommands,
   kit: kitCommands
