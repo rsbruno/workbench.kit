@@ -28,7 +28,10 @@ export class PythagoraApiError extends Error {
 function apiUrl() {
   const configured = readConfig().pythagora?.apiUrl ?? process.env.WORKBENCH_PYTHAGORA_API_URL ?? DEFAULT_API_URL;
   const parsed = new URL(configured);
-  if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname))) {
+  if (
+    parsed.protocol !== "https:" &&
+    !(parsed.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname))
+  ) {
     throw new Error("Pythagora API URL must use HTTPS (HTTP is allowed only for localhost)");
   }
   return parsed.href.endsWith("/") ? parsed.href : `${parsed.href}/`;
@@ -133,7 +136,8 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
     await refreshSession();
     return request<T>(path, init, false);
   }
-  if (!response.ok) throw new PythagoraApiError(payload.message ?? payload.error ?? `Pythagora API returned ${response.status}`, response.status);
+  if (!response.ok)
+    throw new PythagoraApiError(payload.message ?? payload.error ?? `Pythagora API returned ${response.status}`, response.status);
   return payload;
 }
 
