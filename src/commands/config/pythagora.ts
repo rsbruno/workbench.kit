@@ -1,8 +1,8 @@
 import type { Command, Flags } from "../../lib/command";
 
 import { connectFromOAuthResponse, sessionConfigured, getDailyOverview, disconnect, beginLogin } from "../../lib/pythagora";
-import { defineCommand } from "../../lib/command";
 import { writeConfig, readConfig } from "../../lib/config";
+import { defineCommand } from "../../lib/command";
 import { listProjects } from "../../db/projects";
 import { summary, info } from "../../ui/summary";
 import { selectOne } from "../../ui/prompt";
@@ -85,10 +85,10 @@ async function mapProjects() {
     const current = remote.find((squad) => squad.squad_id === mappings[project.id]);
     if (current) {
       mappings[project.id] = await selectOne(`Pythagora squad for "${project.name}"`, [
-        { detail: "keep the current mapping", value: current.squad_id, name: `Keep ${current.squad_name}` },
+        { detail: "keep the current mapping", name: `Keep ${current.squad_name}`, value: current.squad_id },
         ...remote
           .filter((squad) => squad.squad_id !== current.squad_id)
-          .map((squad) => ({ detail: `squad ${squad.squad_id}`, value: squad.squad_id, name: squad.squad_name }))
+          .map((squad) => ({ detail: `squad ${squad.squad_id}`, name: squad.squad_name, value: squad.squad_id }))
       ]);
       continue;
     }
@@ -99,8 +99,8 @@ async function mapProjects() {
     }
     const chosen = await selectOne(`Which Pythagora squad matches "${project.name}"?`, remote.map((squad) => ({
       detail: `squad ${squad.squad_id}`,
-      value: squad.squad_id,
-      name: squad.squad_name
+      name: squad.squad_name,
+      value: squad.squad_id
     })));
     mappings[project.id] = chosen;
   }
@@ -121,10 +121,10 @@ async function runAction(action: string | undefined, flags: Flags) {
   if (action === "status") return info(sessionConfigured() ? "Pythagora is connected" : "Pythagora is not connected. Run: workbench config pythagora login");
   if (!action) {
     const selected = await selectOne("Configure Pythagora", [
-      { detail: "sign in and save the session securely", value: "login", name: "Connect with Slack" },
-      { detail: "match Workbench projects to Pythagora squads", value: "map", name: "Map projects" },
-      { value: "status", name: "Connection status" },
-      { value: "disconnect", name: "Disconnect" }
+      { detail: "sign in and save the session securely", name: "Connect with Slack", value: "login" },
+      { detail: "match Workbench projects to Pythagora squads", name: "Map projects", value: "map" },
+      { name: "Connection status", value: "status" },
+      { name: "Disconnect", value: "disconnect" }
     ]);
     return runAction(selected, flags);
   }
