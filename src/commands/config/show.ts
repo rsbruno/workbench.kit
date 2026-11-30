@@ -11,10 +11,10 @@ export const show = defineCommand({
         `${JSON.stringify({
           file: configFile(),
           ...config,
-          drive: config.drive ? { email: config.drive.email, connected: true } : undefined,
           pythagora: config.pythagora
             ? { ...config.pythagora, connected: Boolean(config.pythagora.session), session: undefined }
-            : undefined
+            : undefined,
+          drive: config.drive ? { email: config.drive.email, connected: true } : undefined
         }, null, 2)}\n`
       );
     summary("settings", [
